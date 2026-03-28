@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { createUserWithEmailAndPassword } from 'firebase/auth';
-import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
-import { auth, db } from './services/firebaseClient';
+import { auth } from './services/firebaseClient';
 import api, { setAuthToken } from './services/api';
 
 export default function Register({ onRegistered }) {
@@ -18,17 +17,10 @@ export default function Register({ onRegistered }) {
     setError(null);
     try {
       const cred = await createUserWithEmailAndPassword(auth, email, password);
-      const uid = cred.user.uid;
-      // write user profile to Firestore
-      await setDoc(doc(db, 'users', uid), {
-        name,
-        email,
-        role,
-        createdAt: serverTimestamp(),
-      });
-
       const idToken = await cred.user.getIdToken();
       setAuthToken(idToken);
+      // Call server to create/upsert the user profile (server enforces role rules)
+      await api.users.create({ name, role, email });
       await api.auth.sync();
       const me = await api.users.me();
       onRegistered(me.data || null);

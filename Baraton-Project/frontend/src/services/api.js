@@ -41,6 +41,7 @@ export const auth = {
 // Users
 export const users = {
   me: () => request('/api/users/me'),
+  create: (data) => request('/api/users', { method: 'POST', body: JSON.stringify(data) }),
 };
 
 // Clubs
