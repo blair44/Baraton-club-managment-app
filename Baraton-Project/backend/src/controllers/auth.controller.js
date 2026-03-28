@@ -12,14 +12,16 @@ exports.sync = async (req, res) => {
   try {
     const snap = await userRef.get();
     if (!snap.exists) {
-      await userRef.set({
-        name,
-        email,
+      const base = {
         role: 'member',
         fcmTokens: [],
-        photoURL,
         createdAt: admin.firestore.FieldValue.serverTimestamp(),
-      });
+      };
+      // Only include non-null values to avoid creating explicit null fields
+      if (email) base.email = email;
+      if (name) base.name = name;
+      if (photoURL) base.photoURL = photoURL;
+      await userRef.set(base, { merge: true });
     }
 
     const userDoc = (await userRef.get()).data();
