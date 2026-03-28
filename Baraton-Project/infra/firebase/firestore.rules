@@ -1,0 +1,73 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // users collection: users can read their own doc; prevent client-side writes.
+    match /users/{userId} {
+      allow read: if request.auth != null && request.auth.uid == userId;
+      // Prevent client-side create/update/delete. Server-side admin SDK must perform writes.
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    // clubs: any authenticated user can read; create only admins; update by leader or admin
+    match /clubs/{clubId} {
+      allow read: if request.auth != null;
+      allow create: if isAdmin(request.auth.uid);
+      allow update: if request.auth != null && (isAdmin(request.auth.uid) || resource.data.leaderUid == request.auth.uid);
+      allow delete: if isAdmin(request.auth.uid);
+
+      // members subcollection (recommended)
+      match /members/{memberId} {
+        allow create: if request.auth != null && request.auth.uid == request.resource.data.userUid;
+        allow read: if request.auth != null && (isMember(clubId, request.auth.uid) || isLeaderOrAdmin(clubId, request.auth.uid));
+        allow update: if isLeaderOrAdmin(clubId, request.auth.uid);
+        allow delete: if isLeaderOrAdmin(clubId, request.auth.uid) || request.auth.uid == request.resource.data.userUid;
+      }
+
+      // sessions subcollection
+      match /sessions/{sessionId} {
+        allow create: if isLeaderOrAdmin(clubId, request.auth.uid);
+        allow read: if isMember(clubId, request.auth.uid) || isLeaderOrAdmin(clubId, request.auth.uid);
+
+        match /records/{recordId} {
+          allow create: if isLeaderOrAdmin(clubId, request.auth.uid);
+          allow read: if isMember(clubId, request.auth.uid) || isLeaderOrAdmin(clubId, request.auth.uid);
+          allow update: if isLeaderOrAdmin(clubId, request.auth.uid);
+        }
+      }
+
+      // announcements subcollection
+      match /announcements/{annId} {
+        allow create: if isLeaderOrAdmin(clubId, request.auth.uid);
+        allow read: if isMember(clubId, request.auth.uid) || isLeaderOrAdmin(clubId, request.auth.uid);
+      }
+    }
+
+    // top-level announcements (fallback)
+    match /announcements/{annId} {
+      allow read: if request.auth != null;
+      allow create: if isLeaderOrAdmin(null, request.auth.uid);
+    }
+
+    // Helper functions
+    function isAdmin(uid) {
+      return get(/databases/$(database)/documents/users/$(uid)).data.role == 'admin';
+    }
+
+    function isLeaderOrAdmin(clubId, uid) {
+      if (isAdmin(uid)) return true;
+      if (clubId == null) return false;
+      let club = get(/databases/$(database)/documents/clubs/$(clubId));
+      return club.exists && club.data.leaderUid == uid;
+    }
+
+    function isMember(clubId, uid) {
+      if (clubId == null) return false;
+      let memberPath = /databases/$(database)/documents/clubs/$(clubId)/members/$(uid);
+      let m = get(memberPath);
+      return m.exists && m.data.status == 'approved';
+    }
+  }
+}

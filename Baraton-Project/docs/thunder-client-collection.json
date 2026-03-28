@@ -1,0 +1,123 @@
+{
+  "client": "Thunder Client",
+  "collectionName": "Baraton Club API",
+  "requests": [
+    {
+      "name": "Auth Sync",
+      "method": "POST",
+      "url": "http://localhost:5000/api/auth/sync",
+      "headers": [
+        { "key": "Authorization", "value": "Bearer <ID_TOKEN>" }
+      ],
+      "body": { "type": "json", "raw": "{}" }
+    },
+    {
+      "name": "Get Current User",
+      "method": "GET",
+      "url": "http://localhost:5000/api/users/me",
+      "headers": [
+        { "key": "Authorization", "value": "Bearer <ID_TOKEN>" }
+      ]
+    },
+    {
+      "name": "List Clubs",
+      "method": "GET",
+      "url": "http://localhost:5000/api/clubs?category=&status=&search=",
+      "headers": []
+    },
+    {
+      "name": "Get Club",
+      "method": "GET",
+      "url": "http://localhost:5000/api/clubs/<clubId>",
+      "headers": []
+    },
+    {
+      "name": "Create Club",
+      "method": "POST",
+      "url": "http://localhost:5000/api/clubs",
+      "headers": [
+        { "key": "Authorization", "value": "Bearer <ID_TOKEN>" },
+        { "key": "Content-Type", "value": "application/json" }
+      ],
+      "body": { "type": "json", "raw": "{\n  \"name\": \"Chess Club\",\n  \"description\": \"Club for chess enthusiasts\",\n  \"category\": \"Sports\"\n}" }
+    },
+    {
+      "name": "Update Club",
+      "method": "PUT",
+      "url": "http://localhost:5000/api/clubs/<clubId>",
+      "headers": [
+        { "key": "Authorization", "value": "Bearer <ID_TOKEN>" },
+        { "key": "Content-Type", "value": "application/json" }
+      ],
+      "body": { "type": "json", "raw": "{\n  \"description\": \"New description\"\n}" }
+    },
+    {
+      "name": "Delete Club",
+      "method": "DELETE",
+      "url": "http://localhost:5000/api/clubs/<clubId>",
+      "headers": [ { "key": "Authorization", "value": "Bearer <ID_TOKEN>" } ]
+    },
+    {
+      "name": "Request Membership (Join)",
+      "method": "POST",
+      "url": "http://localhost:5000/api/memberships",
+      "headers": [
+        { "key": "Authorization", "value": "Bearer <ID_TOKEN>" },
+        { "key": "Content-Type", "value": "application/json" }
+      ],
+      "body": { "type": "json", "raw": "{ \"clubId\": \"<clubId>\" }" }
+    },
+    {
+      "name": "List Memberships",
+      "method": "GET",
+      "url": "http://localhost:5000/api/memberships?clubId=&userUid=",
+      "headers": [ { "key": "Authorization", "value": "Bearer <ID_TOKEN>" } ]
+    },
+    {
+      "name": "Approve Membership",
+      "method": "PUT",
+      "url": "http://localhost:5000/api/memberships/<membershipId>",
+      "headers": [
+        { "key": "Authorization", "value": "Bearer <ID_TOKEN>" },
+        { "key": "Content-Type", "value": "application/json" }
+      ],
+      "body": { "type": "json", "raw": "{ \"status\": \"approved\" }" }
+    },
+    {
+      "name": "Create Attendance Session",
+      "method": "POST",
+      "url": "http://localhost:5000/api/attendance/sessions",
+      "headers": [
+        { "key": "Authorization", "value": "Bearer <ID_TOKEN>" },
+        { "key": "Content-Type", "value": "application/json" }
+      ],
+      "body": { "type": "json", "raw": "{ \"clubId\": \"<clubId>\", \"eventName\": \"Weekly Meeting\", \"date\": \"2026-03-27T10:00:00Z\" }" }
+    },
+    {
+      "name": "Bulk Attendance Records",
+      "method": "POST",
+      "url": "http://localhost:5000/api/attendance/records",
+      "headers": [
+        { "key": "Authorization", "value": "Bearer <ID_TOKEN>" },
+        { "key": "Content-Type", "value": "application/json" }
+      ],
+      "body": { "type": "json", "raw": "{ \"sessionId\": \"<sessionId>\", \"records\": [ { \"userUid\": \"uid1\", \"status\": \"present\" } ] }" }
+    },
+    {
+      "name": "Post Announcement",
+      "method": "POST",
+      "url": "http://localhost:5000/api/announcements",
+      "headers": [
+        { "key": "Authorization", "value": "Bearer <ID_TOKEN>" },
+        { "key": "Content-Type", "value": "application/json" }
+      ],
+      "body": { "type": "json", "raw": "{ \"clubId\": \"<clubId>\", \"title\": \"Event Tonight\", \"message\": \"Don't miss it!\" }" }
+    },
+    {
+      "name": "Admin Overview",
+      "method": "GET",
+      "url": "http://localhost:5000/api/admin/overview",
+      "headers": [ { "key": "Authorization", "value": "Bearer <ID_TOKEN>" } ]
+    }
+  ]
+}
